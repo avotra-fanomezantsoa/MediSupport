@@ -5,11 +5,17 @@ import RouteProtegee from './components/RouteProtegee.jsx';
 import PageAVenir from './pages/PageAVenir.jsx';
 import { MENUS, accueilDuRole } from './menus.js';
 import { useAuth } from './context/AuthContext.jsx';
+import Utilisateurs from './pages/responsable/Utilisateurs.jsx';
 
 function Racine() {
   const { utilisateur } = useAuth();
   return <Navigate to={utilisateur ? accueilDuRole(utilisateur.role) : '/login'} replace />;
 }
+
+// Les pages déjà construites. Toutes les autres affichent « à venir ».
+const PAGES = {
+  '/responsable/utilisateurs': <Utilisateurs />,
+};
 
 export default function App() {
   return (
@@ -20,7 +26,7 @@ export default function App() {
         <Route key={role} element={<RouteProtegee roles={[role]} />}>
           <Route element={<Layout />}>
             {items.map((item) => (
-              <Route key={item.chemin} path={item.chemin} element={<PageAVenir titre={item.titre} />} />
+              <Route key={item.chemin} path={item.chemin} element={PAGES[item.chemin] ?? <PageAVenir titre={item.titre} />} />
             ))}
           </Route>
         </Route>
