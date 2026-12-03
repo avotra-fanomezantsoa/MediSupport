@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "node --watch --env-file=.env src/server.js",
     "start": "node --env-file=.env src/server.js",
-    "seed": "node --env-file=.env scripts/seed-base.js"
+    "seed": "node --env-file=.env scripts/seed-base.js",
+    "seed:tickets": "node --env-file=.env scripts/seed-tickets.js",
+    "test:tickets": "node --env-file=.env scripts/test-tickets.js"
   },
   "keywords": [],
   "author": "",

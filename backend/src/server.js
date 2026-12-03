@@ -5,6 +5,7 @@ import authRoutes from './routes/auth.js';
 import { authentifier, autoriser } from './middleware/auth.js';
 import utilisateursRoutes from './routes/utilisateurs.js';
 import referencesRoutes from './routes/references.js';
+import ticketsRoutes from './routes/tickets.js';
 
 const app = express();
 app.use(cors());
@@ -23,6 +24,7 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/utilisateurs', utilisateursRoutes);
 app.use('/api/references', referencesRoutes);
+app.use('/api/tickets', ticketsRoutes);
 
 
 const port = process.env.PORT || 3000;
