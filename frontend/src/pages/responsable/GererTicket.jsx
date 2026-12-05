@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/client.js';
 import FicheTicket from '../../components/FicheTicket.jsx';
+import Commentaires from '../../components/Commentaires.jsx';
+import HistoriqueTicket from '../../components/HistoriqueTicket.jsx';
 
 export default function GererTicket() {
   const { id } = useParams();
@@ -124,6 +126,8 @@ export default function GererTicket() {
           </button>
         </div>
       )}
+    <Commentaires ticket={ticket} />
+    <HistoriqueTicket ticket={ticket} />
     </div>
   );
 }

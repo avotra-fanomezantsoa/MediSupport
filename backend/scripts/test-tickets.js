@@ -107,6 +107,25 @@ async function main() {
   verifier('Une urgence inconnue est refusée (400)', r.code === 400);
   r = await appel('PUT', `/tickets/${id2}`, marie, { urgence: 'urgente' });
   verifier("Une employée ne peut pas changer l'urgence (403)", r.code === 403);
+
+    console.log('Historique et commentaires');
+  r = await appel('GET', `/tickets/${id}/historique`, marie);
+  const actions = r.donnees?.map((h) => h.action) ?? [];
+  verifier("L'historique contient création, assignation et changements de statut", actions.includes('création') && actions.includes('assignation') && actions.filter((a) => a === 'changement de statut').length >= 3);
+  r = await appel('POST', `/tickets/${id2}/commentaires`, marie, { texte: 'Le problème continue.' });
+  verifier('Marie ajoute un commentaire (201)', r.code === 201);
+  r = await appel('POST', `/tickets/${id2}/commentaires`, claire, { texte: 'Note pour les techniciens', interne: true });
+  verifier('Claire ajoute une note interne (201)', r.code === 201);
+  r = await appel('GET', `/tickets/${id2}/commentaires`, marie);
+  verifier('Marie ne voit pas la note interne', r.donnees?.length === 1 && r.donnees[0].interne === 0);
+  r = await appel('GET', `/tickets/${id2}/commentaires`, claire);
+  verifier('Claire voit les deux commentaires', r.donnees?.length === 2);
+  r = await appel('POST', `/tickets/${id2}/commentaires`, thomas, { texte: 'Intrusion' });
+  verifier('Thomas ne peut pas commenter le ticket de Marie (403)', r.code === 403);
+  r = await appel('POST', `/tickets/${id}/commentaires`, marie, { texte: 'Après clôture' });
+  verifier('Un ticket clôturé refuse les commentaires (400)', r.code === 400);
+  r = await appel('POST', `/tickets/${id2}/commentaires`, marie, { texte: '' });
+  verifier('Un commentaire vide est refusé (400)', r.code === 400);
  
   await pool.query("DELETE FROM tickets WHERE titre LIKE '[TEST]%'"); // nettoyage
   console.log(`\n${reussis} réussis, ${echecs} échecs`);

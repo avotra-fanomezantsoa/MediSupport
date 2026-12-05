@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import api from '../../api/client.js';
 import { BadgeStatut, BadgeUrgence } from '../../components/Badges.jsx';
 import { formaterDate, formaterDuree } from '../../lib/format.js';
+import Commentaires from '../../components/Commentaires.jsx';
+import HistoriqueTicket from '../../components/HistoriqueTicket.jsx';
 
 export default function DetailTicket() {
   const { id } = useParams(); // le numéro lu dans l'adresse
@@ -85,7 +87,8 @@ export default function DetailTicket() {
           </div>
         </div>
       )}
-      <p className="discret">Les commentaires et l'historique seront ajoutés à l'étape 2.6.</p>
+    <Commentaires ticket={ticket} />
+    <HistoriqueTicket ticket={ticket} />
     </div>
   );
 }

@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import api from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import FicheTicket from '../../components/FicheTicket.jsx';
+import Commentaires from '../../components/Commentaires.jsx';
+import HistoriqueTicket from '../../components/HistoriqueTicket.jsx';
 
 export default function TraiterTicket() {
   const { id } = useParams();
@@ -88,7 +90,8 @@ export default function TraiterTicket() {
       {ticket.technicien_id && !estLeMien && (
         <p className="discret">Ce ticket est assigné à {ticket.technicien}.</p>
       )}
-      <p className="discret">Les commentaires, l'historique et les tickets similaires seront ajoutés plus tard.</p>
-    </div>
+    <Commentaires ticket={ticket} />
+    <HistoriqueTicket ticket={ticket} />
+      </div>
   );
 }

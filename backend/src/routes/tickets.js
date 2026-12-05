@@ -50,6 +50,14 @@ function peutVoir(ticket, u) {
     || ['résolu', 'clôturé'].includes(ticket.statut);
 }
 
+// Écrit une ligne dans l'historique du ticket
+async function journaliser(ticketId, utilisateurId, action, ancienne = null, nouvelle = null) {
+  await pool.query(
+    'INSERT INTO historique_tickets (ticket_id, utilisateur_id, action, ancienne_valeur, nouvelle_valeur) VALUES (?, ?, ?, ?, ?)',
+    [ticketId, utilisateurId, action, ancienne, nouvelle]
+  );
+}
+
 // ---------- LISTER ----------
 router.get('/', async (req, res) => {
   const u = req.utilisateur;
@@ -157,6 +165,7 @@ router.post('/', autoriser('employé'), async (req, res) => {
      VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR), ?)`,
     [titre.trim(), description.trim(), urgence, service_id, categorie_id || null, u.id, delai, cree_hors_ligne ? 1 : 0]
   );
+  await journaliser(r.insertId, u.id, 'création', null, 'ouvert');
   res.status(201).json(await lireTicket(r.insertId));
 });
 
@@ -206,6 +215,7 @@ router.put('/:id/statut', async (req, res) => {
   } else {
     await pool.query('UPDATE tickets SET statut = ? WHERE id = ?', [nouveau, id]);
   }
+  await journaliser(id, u.id, 'changement de statut', ticket.statut, nouveau);
   res.json(await lireTicket(id));
 });
 
@@ -233,7 +243,9 @@ router.put('/:id/assigner', autoriser('technicien', 'responsable'), async (req, 
   }
 
   await pool.query('UPDATE tickets SET technicien_id = ? WHERE id = ?', [technicienId, id]);
-  res.json(await lireTicket(id));
+  const maj = await lireTicket(id);
+  await journaliser(id, u.id, 'assignation', ticket.technicien ?? 'personne', maj.technicien);
+  res.json(maj);
 });
 
 // ---------- MODIFIER urgence / catégorie (responsable) ----------
@@ -256,7 +268,60 @@ router.put('/:id', autoriser('responsable'), async (req, res) => {
   } else {
     await pool.query('UPDATE tickets SET urgence = ?, categorie_id = ? WHERE id = ?', [urgence, categorieId, id]);
   }
-  res.json(await lireTicket(id));
+  const maj = await lireTicket(id);
+  if (maj.urgence !== ticket.urgence) await journaliser(id, req.utilisateur.id, "changement d'urgence", ticket.urgence, maj.urgence);
+  if (maj.categorie_id !== ticket.categorie_id) await journaliser(id, req.utilisateur.id, 'changement de catégorie', ticket.categorie ?? 'aucune', maj.categorie ?? 'aucune');
+  res.json(maj);
+});
+
+// ---------- HISTORIQUE d'un ticket ----------
+router.get('/:id/historique', async (req, res) => {
+  const ticket = await lireTicket(Number(req.params.id));
+  if (!ticket) return res.status(404).json({ message: 'Ticket introuvable' });
+  if (!peutVoir(ticket, req.utilisateur)) return res.status(403).json({ message: 'Vous ne pouvez pas voir ce ticket' });
+  const [lignes] = await pool.query(
+    `SELECT h.id, h.action, h.ancienne_valeur, h.nouvelle_valeur, h.date, u.nom AS auteur
+     FROM historique_tickets h LEFT JOIN utilisateurs u ON u.id = h.utilisateur_id
+     WHERE h.ticket_id = ? ORDER BY h.date, h.id`,
+    [ticket.id]
+  );
+  res.json(lignes);
+});
+
+// ---------- COMMENTAIRES : lire ----------
+router.get('/:id/commentaires', async (req, res) => {
+  const ticket = await lireTicket(Number(req.params.id));
+  if (!ticket) return res.status(404).json({ message: 'Ticket introuvable' });
+  if (!peutVoir(ticket, req.utilisateur)) return res.status(403).json({ message: 'Vous ne pouvez pas voir ce ticket' });
+  // L'employé ne voit jamais les notes internes
+  const filtre = req.utilisateur.role === 'employé' ? 'AND c.interne = 0' : '';
+  const [lignes] = await pool.query(
+    `SELECT c.id, c.texte, c.interne, c.cree_le, u.nom AS auteur, u.role
+     FROM commentaires c JOIN utilisateurs u ON u.id = c.auteur_id
+     WHERE c.ticket_id = ? ${filtre} ORDER BY c.cree_le, c.id`,
+    [ticket.id]
+  );
+  res.json(lignes);
+});
+
+// ---------- COMMENTAIRES : écrire ----------
+router.post('/:id/commentaires', async (req, res) => {
+  const u = req.utilisateur;
+  const ticket = await lireTicket(Number(req.params.id));
+  if (!ticket) return res.status(404).json({ message: 'Ticket introuvable' });
+  if (!peutVoir(ticket, u)) return res.status(403).json({ message: 'Vous ne pouvez pas commenter ce ticket' });
+  if (ticket.statut === 'clôturé') return res.status(400).json({ message: 'Ce ticket est clôturé : plus de commentaires' });
+
+  const texte = (req.body?.texte || '').trim();
+  if (!texte || texte.length > 1000) {
+    return res.status(400).json({ message: 'Le commentaire doit contenir entre 1 et 1000 caractères' });
+  }
+  const interne = u.role !== 'employé' && !!req.body?.interne; // seuls technicien et responsable
+  const [r] = await pool.query(
+    'INSERT INTO commentaires (ticket_id, auteur_id, texte, interne) VALUES (?, ?, ?, ?)',
+    [ticket.id, u.id, texte, interne ? 1 : 0]
+  );
+  res.status(201).json({ id: r.insertId });
 });
 
 export default router;

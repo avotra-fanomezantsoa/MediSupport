@@ -100,3 +100,11 @@ h2 { font-size: 1.1rem; margin: 24px 0 12px; }
 .ligne-formulaire { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
 .ligne-formulaire .champ { margin-bottom: 0; min-width: 200px; }
 .carte h2 { margin-top: 0; }
+
+.chronologie { list-style: none; margin: 0; padding: 0; }
+.chronologie li { display: flex; gap: 16px; padding: 8px 0; border-bottom: 1px solid #e5ebe8; font-size: 0.9rem; }
+.chronologie li:last-child { border-bottom: 0; }
+.chronologie li > .discret:first-child { min-width: 130px; }
+.commentaire { padding: 10px 0; border-bottom: 1px solid #e5ebe8; }
+.commentaire p { margin: 4px 0 0; white-space: pre-wrap; }
+.b-interne { background: #fcefc9; color: #6b4a00; }
