@@ -236,4 +236,27 @@ router.put('/:id/assigner', autoriser('technicien', 'responsable'), async (req, 
   res.json(await lireTicket(id));
 });
 
+// ---------- MODIFIER urgence / catégorie (responsable) ----------
+router.put('/:id', autoriser('responsable'), async (req, res) => {
+  const id = Number(req.params.id);
+  const ticket = await lireTicket(id);
+  if (!ticket) return res.status(404).json({ message: 'Ticket introuvable' });
+
+  const urgence = req.body?.urgence ?? ticket.urgence;
+  if (!URGENCES.includes(urgence)) return res.status(400).json({ message: 'Urgence invalide' });
+  const categorieId = req.body?.categorie_id === undefined ? ticket.categorie_id : (req.body.categorie_id || null);
+
+  if (urgence !== ticket.urgence && ['ouvert', 'en cours'].includes(ticket.statut)) {
+    // L'urgence change : le délai change aussi, calculé depuis la création du ticket
+    const [sla] = await pool.query('SELECT delai_heures FROM parametres_sla WHERE urgence = ?', [urgence]);
+    await pool.query(
+      'UPDATE tickets SET urgence = ?, categorie_id = ?, echeance_sla = DATE_ADD(cree_le, INTERVAL ? HOUR) WHERE id = ?',
+      [urgence, categorieId, sla[0]?.delai_heures ?? 24, id]
+    );
+  } else {
+    await pool.query('UPDATE tickets SET urgence = ?, categorie_id = ? WHERE id = ?', [urgence, categorieId, id]);
+  }
+  res.json(await lireTicket(id));
+});
+
 export default router;

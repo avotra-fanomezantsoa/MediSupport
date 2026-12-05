@@ -99,6 +99,15 @@ async function main() {
   const rangs = r.donnees?.tickets.map((t) => rang[t.urgence]) ?? [];
   verifier('Le tri par urgence place les urgents en premier', rangs.length > 0 && rangs.every((x, i) => i === 0 || rangs[i - 1] <= x));
 
+  console.log('Modification par la responsable');
+  const avant = (await appel('GET', `/tickets/${id2}`, claire)).donnees?.echeance_sla;
+  r = await appel('PUT', `/tickets/${id2}`, claire, { urgence: 'faible' });
+  verifier("Claire change l'urgence et l'échéance est recalculée", r.code === 200 && r.donnees?.urgence === 'faible' && r.donnees?.echeance_sla !== avant);
+  r = await appel('PUT', `/tickets/${id2}`, claire, { urgence: 'immédiate' });
+  verifier('Une urgence inconnue est refusée (400)', r.code === 400);
+  r = await appel('PUT', `/tickets/${id2}`, marie, { urgence: 'urgente' });
+  verifier("Une employée ne peut pas changer l'urgence (403)", r.code === 403);
+ 
   await pool.query("DELETE FROM tickets WHERE titre LIKE '[TEST]%'"); // nettoyage
   console.log(`\n${reussis} réussis, ${echecs} échecs`);
   process.exitCode = echecs ? 1 : 0;

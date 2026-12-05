@@ -96,3 +96,7 @@ h2 { font-size: 1.1rem; margin: 24px 0 12px; }
 .texte-retard { color: #8a2e08; font-weight: 600; }
 .bouton-petit.plein { background: var(--vert); border-color: var(--vert); color: #fff; }
 .bouton-petit.plein:hover { background: #0b5a48; }
+
+.ligne-formulaire { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.ligne-formulaire .champ { margin-bottom: 0; min-width: 200px; }
+.carte h2 { margin-top: 0; }

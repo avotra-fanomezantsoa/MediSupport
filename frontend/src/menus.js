@@ -23,6 +23,7 @@ export const MENUS = {
     { chemin: '/responsable/connaissances', titre: 'Base de connaissances' },
     { chemin: '/responsable/utilisateurs', titre: 'Utilisateurs' },
     { chemin: '/responsable/parametres', titre: 'Paramètres' },
+    { chemin: '/responsable/tickets/:id', titre: 'Gestion du ticket', masque: true },
   ],
 };
 
