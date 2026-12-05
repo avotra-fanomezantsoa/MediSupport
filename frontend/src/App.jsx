@@ -6,6 +6,8 @@ import PageAVenir from './pages/PageAVenir.jsx';
 import { MENUS, accueilDuRole } from './menus.js';
 import { useAuth } from './context/AuthContext.jsx';
 import Utilisateurs from './pages/responsable/Utilisateurs.jsx';
+import Accueil from './pages/employe/Accueil.jsx';
+import MesTickets from './pages/employe/MesTickets.jsx';
 
 function Racine() {
   const { utilisateur } = useAuth();
@@ -15,6 +17,8 @@ function Racine() {
 // Les pages déjà construites. Toutes les autres affichent « à venir ».
 const PAGES = {
   '/responsable/utilisateurs': <Utilisateurs />,
+  '/employe': <Accueil />,
+  '/employe/mes-tickets': <MesTickets />,
 };
 
 export default function App() {

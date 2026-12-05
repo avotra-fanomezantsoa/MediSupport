@@ -23,7 +23,12 @@ const SELECT_TICKET = `
          t.demandeur_id, d.nom AS demandeur,
          t.technicien_id, te.nom AS technicien,
          p.nom AS produit,
-         t.cree_le, t.echeance_sla, t.resolu_le, t.solution, t.cree_hors_ligne
+         t.cree_le, t.echeance_sla, t.resolu_le, t.solution, t.cree_hors_ligne,
+         (t.statut IN ('ouvert', 'en cours') AND t.echeance_sla < NOW()) AS en_retard,
+         CASE WHEN t.resolu_le IS NULL THEN NULL
+              ELSE (t.resolu_le <= t.echeance_sla) END AS sla_respecte,
+         CASE WHEN t.statut IN ('ouvert', 'en cours')
+              THEN TIMESTAMPDIFF(MINUTE, NOW(), t.echeance_sla) END AS minutes_restantes
   FROM tickets t
   LEFT JOIN services s ON s.id = t.service_id
   LEFT JOIN categories c ON c.id = t.categorie_id
@@ -48,9 +53,15 @@ function peutVoir(ticket, u) {
 // ---------- LISTER ----------
 router.get('/', async (req, res) => {
   const u = req.utilisateur;
-  const { statut, urgence, categorie_id, service_id, technicien_id, q, file } = req.query;
+  const { statut, urgence, categorie_id, service_id, technicien_id, q, file, retard } = req.query;
   const page = Math.max(1, Number(req.query.page) || 1);
   const limite = Math.min(100, Math.max(1, Number(req.query.limite) || 20));
+    // Les seuls tris permis. On choisit dans NOTRE liste, jamais dans un texte envoyé par l'utilisateur.
+  const ORDRES = {
+    recent: 't.cree_le DESC',
+    urgence: "FIELD(t.urgence, 'urgente', 'normale', 'faible'), t.echeance_sla ASC",
+  };
+  const ordre = ORDRES[req.query.tri] || ORDRES.recent;
 
   // On construit le WHERE morceau par morceau
   const conditions = [];
@@ -74,15 +85,36 @@ router.get('/', async (req, res) => {
   if (service_id) { conditions.push('t.service_id = ?'); valeurs.push(Number(service_id)); }
   if (technicien_id && u.role === 'responsable') { conditions.push('t.technicien_id = ?'); valeurs.push(Number(technicien_id)); }
   if (q) { conditions.push('(t.titre LIKE ? OR t.description LIKE ?)'); valeurs.push(`%${q}%`, `%${q}%`); }
+  if (retard) conditions.push("t.statut IN ('ouvert', 'en cours') AND t.echeance_sla < NOW()");
 
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
   const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total FROM tickets t ${where}`, valeurs);
   const [tickets] = await pool.query(
-    `${SELECT_TICKET} ${where} ORDER BY t.cree_le DESC LIMIT ? OFFSET ?`,
+    `${SELECT_TICKET} ${where} ORDER BY ${ordre} LIMIT ? OFFSET ?`,
     [...valeurs, limite, (page - 1) * limite]
   );
   res.json({ total, page, limite, tickets });
 });
+
+// Compteurs de l'accueil (selon le rôle de la personne connectée)
+router.get('/resume', async (req, res) => {
+  const u = req.utilisateur;
+  let where = '';
+  const valeurs = [];
+  if (u.role === 'employé') { where = 'WHERE demandeur_id = ?'; valeurs.push(u.id); }
+  else if (u.role === 'technicien') { where = 'WHERE technicien_id = ?'; valeurs.push(u.id); }
+  const [[r]] = await pool.query(
+    `SELECT COALESCE(SUM(statut = 'ouvert'), 0) AS ouvert,
+            COALESCE(SUM(statut = 'en cours'), 0) AS en_cours,
+            COALESCE(SUM(statut = 'résolu'), 0) AS resolu,
+            COALESCE(SUM(statut = 'clôturé'), 0) AS cloture,
+            COALESCE(SUM(statut IN ('ouvert', 'en cours') AND echeance_sla < NOW()), 0) AS en_retard
+     FROM tickets ${where}`,
+    valeurs
+  );
+  res.json(Object.fromEntries(Object.entries(r).map(([k, v]) => [k, Number(v)])));
+});
+
 
 // ---------- DÉTAILLER ----------
 router.get('/:id', async (req, res) => {

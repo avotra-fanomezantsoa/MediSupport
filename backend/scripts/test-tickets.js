@@ -87,6 +87,18 @@ async function main() {
   r = await appel('PUT', `/tickets/${id2}/assigner`, marie, {});
   verifier('Une employée ne peut pas assigner un ticket (403)', r.code === 403);
 
+    console.log('Retards et tris');
+  r = await appel('GET', `/tickets/${id2}`, claire);
+  verifier("Un ticket tout neuf n'est pas en retard", r.donnees?.en_retard === 0 && r.donnees?.minutes_restantes > 0);
+  r = await appel('GET', '/tickets?retard=1&limite=100', claire);
+  verifier('Le filtre retard ne renvoie que des tickets en retard', r.donnees?.total > 0 && r.donnees.tickets.every((t) => t.en_retard === 1));
+  r = await appel('GET', '/tickets?statut=clôturé&limite=50', claire);
+  verifier('Un ticket clôturé indique si son délai a été respecté', r.donnees?.tickets.every((t) => t.sla_respecte === 0 || t.sla_respecte === 1));
+  r = await appel('GET', '/tickets?file=1&tri=urgence&limite=100', hery);
+  const rang = { urgente: 0, normale: 1, faible: 2 };
+  const rangs = r.donnees?.tickets.map((t) => rang[t.urgence]) ?? [];
+  verifier('Le tri par urgence place les urgents en premier', rangs.length > 0 && rangs.every((x, i) => i === 0 || rangs[i - 1] <= x));
+
   await pool.query("DELETE FROM tickets WHERE titre LIKE '[TEST]%'"); // nettoyage
   console.log(`\n${reussis} réussis, ${echecs} échecs`);
   process.exitCode = echecs ? 1 : 0;
