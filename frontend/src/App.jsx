@@ -8,6 +8,8 @@ import { useAuth } from './context/AuthContext.jsx';
 import Utilisateurs from './pages/responsable/Utilisateurs.jsx';
 import Accueil from './pages/employe/Accueil.jsx';
 import MesTickets from './pages/employe/MesTickets.jsx';
+import NouveauTicket from './pages/employe/NouveauTicket.jsx';
+import DetailTicket from './pages/employe/DetailTicket.jsx';
 
 function Racine() {
   const { utilisateur } = useAuth();
@@ -19,6 +21,8 @@ const PAGES = {
   '/responsable/utilisateurs': <Utilisateurs />,
   '/employe': <Accueil />,
   '/employe/mes-tickets': <MesTickets />,
+  '/employe/nouveau-ticket': <NouveauTicket />,
+  '/employe/tickets/:id': <DetailTicket />,
 };
 
 export default function App() {

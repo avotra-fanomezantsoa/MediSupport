@@ -7,7 +7,7 @@ const LIBELLES = { 'employé': 'Employé', technicien: 'Technicien', responsable
 export default function Layout() {
   const { utilisateur, deconnecter } = useAuth();
   const navigate = useNavigate();
-  const menu = MENUS[utilisateur.role];
+  const menu = MENUS[utilisateur.role].filter((item) => !item.masque);
 
   function sortir() {
     deconnecter();

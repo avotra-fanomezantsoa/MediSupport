@@ -81,3 +81,14 @@ h2 { font-size: 1.1rem; margin: 24px 0 12px; }
 .b-cloture, .b-faible { background: #e9ecea; color: #44504a; }
 .b-urgente { background: #fbe4da; color: #8a2e08; }
 .b-retard { background: #8a2e08; color: #fff; }
+
+.lien { color: var(--vert); text-decoration: none; }
+.lien:hover { text-decoration: underline; }
+.badges-ligne { display: flex; gap: 8px; margin-bottom: 16px; }
+.carte { background: #fff; border: 1px solid var(--bordure); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.faits { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; margin: 16px 0 0; }
+.faits dt { color: var(--discret); }
+.faits dd { margin: 0; }
+.solution { margin-top: 16px; padding: 12px; background: #e8f3ef; border-radius: 8px; }
+.solution p { margin: 4px 0 0; }
+.champ textarea { padding: 12px; border: 1px solid #9aa8a2; border-radius: 8px; font: inherit; font-weight: 400; min-height: 110px; }

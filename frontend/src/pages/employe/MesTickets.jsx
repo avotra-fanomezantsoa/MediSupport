@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../../api/client.js';
 import { BadgeStatut, BadgeUrgence } from '../../components/Badges.jsx';
 import { formaterDate } from '../../lib/format.js';
+import { Link } from 'react-router-dom';
 
 const LIMITE = 10;
 const STATUTS = ['ouvert', 'en cours', 'résolu', 'clôturé'];
@@ -56,7 +57,7 @@ export default function MesTickets() {
             {tickets.map((t) => (
               <tr key={t.id}>
                 <td>#{t.id}</td>
-                <td>{t.titre} {t.en_retard === 1 && <span className="badge b-retard">En retard</span>}</td>
+                <td><Link to={`/employe/tickets/${t.id}`} className="lien">{t.titre}</Link>{' '} {t.en_retard === 1 && <span className="badge b-retard">En retard</span>}</td>
                 <td><BadgeUrgence urgence={t.urgence} /></td>
                 <td>{formaterDate(t.cree_le)}</td>
                 <td><BadgeStatut statut={t.statut} /></td>

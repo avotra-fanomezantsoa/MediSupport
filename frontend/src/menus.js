@@ -4,6 +4,7 @@ export const MENUS = {
     { chemin: '/employe/nouveau-ticket', titre: 'Nouveau ticket' },
     { chemin: '/employe/mes-tickets', titre: 'Mes tickets' },
     { chemin: '/employe/assistant', titre: 'Assistant' },
+    { chemin: '/employe/tickets/:id', titre: 'Détail du ticket', masque: true },
   ],
   technicien: [
     { chemin: '/technicien', titre: 'Accueil' },

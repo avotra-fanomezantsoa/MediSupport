@@ -46,7 +46,7 @@ export default function Accueil() {
       <ul className="liste-simple">
         {recents.map((t) => (
           <li key={t.id}>
-            <span>#{t.id} {t.titre}</span>
+            <Link to={`/employe/tickets/${t.id}`} className="lien">#{t.id} {t.titre}</Link>
             <span><BadgeStatut statut={t.statut} /> <span className="discret">{formaterDate(t.cree_le)}</span></span>
           </li>
         ))}
