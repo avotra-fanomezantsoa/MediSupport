@@ -108,3 +108,7 @@ h2 { font-size: 1.1rem; margin: 24px 0 12px; }
 .commentaire { padding: 10px 0; border-bottom: 1px solid #e5ebe8; }
 .commentaire p { margin: 4px 0 0; white-space: pre-wrap; }
 .b-interne { background: #fcefc9; color: #6b4a00; }
+
+.onglets { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--bordure); }
+.onglets button { padding: 10px 16px; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; color: var(--discret); cursor: pointer; }
+.onglets button.actif { color: var(--vert); border-bottom-color: var(--vert); font-weight: 600; }

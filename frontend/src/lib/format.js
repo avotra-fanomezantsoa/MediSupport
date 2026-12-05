@@ -22,3 +22,7 @@ export function texteDelai(t) {
   if (t.sla_respecte === 0) return 'délai dépassé';
   return '';
 }
+
+export function formaterJour(texte) {
+  return texte ? new Date(`${texte}T00:00:00`).toLocaleDateString('fr-FR') : '-';
+}

@@ -6,6 +6,8 @@ import { authentifier, autoriser } from './middleware/auth.js';
 import utilisateursRoutes from './routes/utilisateurs.js';
 import referencesRoutes from './routes/references.js';
 import ticketsRoutes from './routes/tickets.js';
+import fournisseursRoutes from './routes/fournisseurs.js';
+import produitsRoutes from './routes/produits.js';
 
 const app = express();
 app.use(cors());
@@ -25,6 +27,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/utilisateurs', utilisateursRoutes);
 app.use('/api/references', referencesRoutes);
 app.use('/api/tickets', ticketsRoutes);
+app.use('/api/fournisseurs', fournisseursRoutes);
+app.use('/api/produits', produitsRoutes);
 
 
 const port = process.env.PORT || 3000;

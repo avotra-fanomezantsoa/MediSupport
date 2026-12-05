@@ -10,7 +10,9 @@
     "seed": "node --env-file=.env scripts/seed-base.js",
     "seed:tickets": "node --env-file=.env scripts/seed-tickets.js",
     "test:tickets": "node --env-file=.env scripts/test-tickets.js",
-    "seed:historique": "node --env-file=.env scripts/seed-historique.js"
+    "seed:historique": "node --env-file=.env scripts/seed-historique.js",
+    "seed:stock": "node --env-file=.env scripts/seed-stock.js",
+    "test:stock": "node --env-file=.env scripts/test-stock.js"
   },
   "keywords": [],
   "author": "",
