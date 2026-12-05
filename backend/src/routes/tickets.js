@@ -53,7 +53,7 @@ function peutVoir(ticket, u) {
 // ---------- LISTER ----------
 router.get('/', async (req, res) => {
   const u = req.utilisateur;
-  const { statut, urgence, categorie_id, service_id, technicien_id, q, file, retard } = req.query;
+  const { statut, urgence, categorie_id, service_id, technicien_id, q, file, retard, actifs  } = req.query;
   const page = Math.max(1, Number(req.query.page) || 1);
   const limite = Math.min(100, Math.max(1, Number(req.query.limite) || 20));
     // Les seuls tris permis. On choisit dans NOTRE liste, jamais dans un texte envoyé par l'utilisateur.
@@ -86,6 +86,7 @@ router.get('/', async (req, res) => {
   if (technicien_id && u.role === 'responsable') { conditions.push('t.technicien_id = ?'); valeurs.push(Number(technicien_id)); }
   if (q) { conditions.push('(t.titre LIKE ? OR t.description LIKE ?)'); valeurs.push(`%${q}%`, `%${q}%`); }
   if (retard) conditions.push("t.statut IN ('ouvert', 'en cours') AND t.echeance_sla < NOW()");
+  if (actifs) conditions.push("t.statut IN ('ouvert', 'en cours')");
 
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
   const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total FROM tickets t ${where}`, valeurs);

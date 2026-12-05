@@ -92,3 +92,7 @@ h2 { font-size: 1.1rem; margin: 24px 0 12px; }
 .solution { margin-top: 16px; padding: 12px; background: #e8f3ef; border-radius: 8px; }
 .solution p { margin: 4px 0 0; }
 .champ textarea { padding: 12px; border: 1px solid #9aa8a2; border-radius: 8px; font: inherit; font-weight: 400; min-height: 110px; }
+
+.texte-retard { color: #8a2e08; font-weight: 600; }
+.bouton-petit.plein { background: var(--vert); border-color: var(--vert); color: #fff; }
+.bouton-petit.plein:hover { background: #0b5a48; }

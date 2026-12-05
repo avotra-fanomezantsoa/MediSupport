@@ -12,6 +12,7 @@ export const MENUS = {
     { chemin: '/technicien/stock', titre: 'Stock' },
     { chemin: '/technicien/historique', titre: 'Historique' },
     { chemin: '/technicien/assistant', titre: 'Assistant' },
+    { chemin: '/technicien/tickets/:id', titre: 'Traitement du ticket', masque: true },
   ],
   responsable: [
     { chemin: '/responsable', titre: 'Tableau de bord' },

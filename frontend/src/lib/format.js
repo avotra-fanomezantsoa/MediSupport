@@ -11,3 +11,14 @@ export function formaterDuree(minutes) {
   if (m < 1440) return `${Math.floor(m / 60)} h ${m % 60} min`;
   return `${Math.floor(m / 1440)} j ${Math.floor((m % 1440) / 60)} h`;
 }
+
+export function texteDelai(t) {
+  if (['ouvert', 'en cours'].includes(t.statut)) {
+    return t.minutes_restantes >= 0
+      ? `il reste ${formaterDuree(t.minutes_restantes)}`
+      : `en retard de ${formaterDuree(t.minutes_restantes)}`;
+  }
+  if (t.sla_respecte === 1) return 'délai respecté';
+  if (t.sla_respecte === 0) return 'délai dépassé';
+  return '';
+}
