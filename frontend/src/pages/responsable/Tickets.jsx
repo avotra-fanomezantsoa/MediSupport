@@ -11,17 +11,19 @@ export default function Tickets() {
   const [tickets, setTickets] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [filtres, setFiltres] = useState({ statut: '', urgence: '', service_id: '', technicien_id: '', retard: false });
+  const [filtres, setFiltres] = useState({ statut: '', urgence: '', service_id: '', categorie_id: '', technicien_id: '', retard: false });
   const [services, setServices] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [techniciens, setTechniciens] = useState([]);
   const [erreur, setErreur] = useState('');
 
   // Les listes des menus déroulants
   useEffect(() => {
-    Promise.all([api.get('/references/services'), api.get('/utilisateurs')])
-      .then(([s, u]) => {
+    Promise.all([api.get('/references/services'), api.get('/utilisateurs'), api.get('/references/categories')])
+      .then(([s, u, c]) => {
         setServices(s.data);
         setTechniciens(u.data.filter((x) => x.role === 'technicien' && x.actif));
+        setCategories(c.data);
       })
       .catch(() => {});
   }, []);
@@ -57,6 +59,10 @@ export default function Tickets() {
         <select value={filtres.service_id} onChange={(e) => changer('service_id', e.target.value)}>
           <option value="">Tous les services</option>
           {services.map((s) => <option key={s.id} value={s.id}>{s.nom}</option>)}
+        </select>
+        <select value={filtres.categorie_id} onChange={(e) => changer('categorie_id', e.target.value)}>
+          <option value="">Toutes les catégories</option>
+          {categories.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
         </select>
         <select value={filtres.technicien_id} onChange={(e) => changer('technicien_id', e.target.value)}>
           <option value="">Tous les techniciens</option>
