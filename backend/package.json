@@ -13,7 +13,9 @@
     "seed:historique": "node --env-file=.env scripts/seed-historique.js",
     "seed:stock": "node --env-file=.env scripts/seed-stock.js",
     "test:stock": "node --env-file=.env scripts/test-stock.js",
-    "test:dashboard": "node --env-file=.env scripts/test-dashboard.js"
+    "test:dashboard": "node --env-file=.env scripts/test-dashboard.js",
+    "test:e2e": "node --env-file=.env scripts/test-e2e.js",
+    "test:tout": "npm run test:tickets && npm run test:stock && npm run test:dashboard && npm run test:e2e"
   },
   "keywords": [],
   "author": "",
