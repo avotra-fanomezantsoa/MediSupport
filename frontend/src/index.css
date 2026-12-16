@@ -112,3 +112,10 @@ h2 { font-size: 1.1rem; margin: 24px 0 12px; }
 .onglets { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--bordure); }
 .onglets button { padding: 10px 16px; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; color: var(--discret); cursor: pointer; }
 .onglets button.actif { color: var(--vert); border-bottom-color: var(--vert); font-weight: 600; }
+
+.grille-graphiques { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin-bottom: 8px; }
+.grille-graphiques .carte h2 { font-size: 1rem; margin: 0 0 12px; }
+a.lien-carte { display: block; color: inherit; text-decoration: none; }
+a.lien-carte:hover { border-color: var(--vert); }
+.entete-page select { padding: 10px; border: 1px solid #9aa8a2; border-radius: 8px; font: inherit; background: #fff; }
+@media (max-width: 520px) { .grille-graphiques { grid-template-columns: 1fr; } }

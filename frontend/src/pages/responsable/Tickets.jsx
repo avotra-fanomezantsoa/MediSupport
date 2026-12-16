@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import api from '../../api/client.js';
 import { BadgeStatut, BadgeUrgence } from '../../components/Badges.jsx';
 import Pagination from '../../components/Pagination.jsx';
@@ -11,7 +11,10 @@ export default function Tickets() {
   const [tickets, setTickets] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [filtres, setFiltres] = useState({ statut: '', urgence: '', service_id: '', categorie_id: '', technicien_id: '', retard: false });
+  const [url] = useSearchParams(); // les filtres peuvent venir de l'adresse (clic sur un compteur)
+  const [filtres, setFiltres] = useState({
+    statut: url.get('statut') ?? '', urgence: '', service_id: '', categorie_id: '', technicien_id: '', retard: url.get('retard') === '1',
+  });
   const [services, setServices] = useState([]);
   const [categories, setCategories] = useState([]);
   const [techniciens, setTechniciens] = useState([]);
@@ -32,7 +35,9 @@ export default function Tickets() {
   useEffect(() => {
     const params = { page, limite: LIMITE };
     for (const [cle, valeur] of Object.entries(filtres)) {
-      if (valeur) params[cle] = valeur === true ? 1 : valeur;
+      if (!valeur) continue;
+      if (cle === 'statut' && valeur === 'actifs') params.actifs = 1; // « actifs » est un filtre à part côté serveur
+      else params[cle] = valeur === true ? 1 : valeur;
     }
     api.get('/tickets', { params })
       .then((r) => { setTickets(r.data.tickets); setTotal(r.data.total); setErreur(''); })
@@ -50,7 +55,7 @@ export default function Tickets() {
       <div className="barre-filtres">
         <select value={filtres.statut} onChange={(e) => changer('statut', e.target.value)}>
           <option value="">Tous les statuts</option>
-          <option>ouvert</option><option>en cours</option><option>résolu</option><option>clôturé</option>
+          <option>ouvert</option><option>en cours</option><option>résolu</option><option>clôturé</option><option value="actifs">Ouverts et en cours</option>
         </select>
         <select value={filtres.urgence} onChange={(e) => changer('urgence', e.target.value)}>
           <option value="">Toutes les urgences</option>
