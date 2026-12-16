@@ -35,7 +35,9 @@ export default function Mouvements() {
     setMessage(data.ajoute
       ? `Entrée enregistrée : +${data.ajoute} « ${data.produit} ». Stock : ${data.stock}`
       : `Sortie enregistrée : -${data.retire} « ${data.produit} ». Stock : ${data.stock}`);
-    setAlerte(data.sous_seuil ? `Attention : le stock de « ${data.produit} » est au niveau du seuil d'alerte (${data.seuil_alerte}) ou en dessous.` : '');
+    setAlerte(data.ticket_reappro
+      ? `Stock bas : le ticket de réapprovisionnement n°${data.ticket_reappro} a été créé automatiquement.`
+      : data.sous_seuil ? `Le stock de « ${data.produit} » est sous le seuil d'alerte (${data.seuil_alerte}) : un ticket de réapprovisionnement existe déjà.` : '');
     setFormulaire(null);
     setPage(1);
     setVersion((v) => v + 1);

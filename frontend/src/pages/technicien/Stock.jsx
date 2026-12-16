@@ -19,7 +19,9 @@ export default function Stock() {
 
   function termine(data) {
     setMessage(`Sortie enregistrée : -${data.retire} « ${data.produit} ». Stock restant : ${data.stock}`);
-    setAlerte(data.sous_seuil ? `Attention : le stock de « ${data.produit} » est au niveau du seuil d'alerte ou en dessous. Prévenez le responsable.` : '');
+    setAlerte(data.ticket_reappro
+      ? `Stock bas : le ticket de réapprovisionnement n°${data.ticket_reappro} a été créé automatiquement.`
+      : data.sous_seuil ? `Le stock de « ${data.produit} » est sous le seuil d'alerte : un ticket de réapprovisionnement existe déjà.` : '');
     setOuvert(null);
     setVersion((v) => v + 1);
   }

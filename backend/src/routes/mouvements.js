@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { pool } from '../config/db.js';
 import { authentifier, autoriser } from '../middleware/auth.js';
+import { verifierSeuil } from '../lib/alertes.js';
 
 const router = Router();
 router.use(authentifier);
@@ -162,8 +163,9 @@ router.post('/sortie', autoriser('technicien', 'responsable'), async (req, res) 
       reste -= prise;
     }
     const stock = await stockDe(cx, produitId);
+    const ticketReappro = await verifierSeuil(cx, produitId, stock);
     await cx.commit();
-    res.status(201).json({ produit: p[0].nom, retire: quantite, stock, seuil_alerte: p[0].seuil_alerte, sous_seuil: stock <= p[0].seuil_alerte });
+    res.status(201).json({ produit: p[0].nom, retire: quantite, stock, seuil_alerte: p[0].seuil_alerte, sous_seuil: stock <= p[0].seuil_alerte, ticket_reappro: ticketReappro });
   } catch (e) {
     await cx.rollback();
     throw e;
@@ -205,8 +207,9 @@ router.post('/correction', autoriser('responsable'), async (req, res) => {
       [l[0].produit_id, lotId, difference, motif, u.id]
     );
     const stock = await stockDe(cx, l[0].produit_id);
+    const ticketReappro = await verifierSeuil(cx, l[0].produit_id, stock);
     await cx.commit();
-    res.status(201).json({ produit: l[0].nom, difference, stock, seuil_alerte: l[0].seuil_alerte, sous_seuil: stock <= l[0].seuil_alerte });
+    res.status(201).json({ produit: l[0].nom, difference, stock, seuil_alerte: l[0].seuil_alerte, sous_seuil: stock <= l[0].seuil_alerte, ticket_reappro: ticketReappro });
   } catch (e) {
     await cx.rollback();
     throw e;

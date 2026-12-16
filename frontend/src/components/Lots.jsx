@@ -40,7 +40,7 @@ export default function Lots({ produitId, lecture }) {
       const { data } = await api.post('/mouvements/correction', {
         lot_id: corr.id, nouvelle_quantite: Number(corr.quantite), motif: corr.motif,
       });
-      setMessage(`Lot corrigé. Stock de « ${data.produit} » : ${data.stock}`);
+    setMessage(`Lot corrigé. Stock de « ${data.produit} » : ${data.stock}.${data.ticket_reappro ? ` Ticket de réapprovisionnement n°${data.ticket_reappro} créé automatiquement.` : ''}`);
       setCorr(null);
       await charger();
     } catch (err) {

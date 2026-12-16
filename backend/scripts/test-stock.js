@@ -98,8 +98,18 @@ async function main() {
   r = await appel('GET', '/mouvements', marie);
   verifier("Marie ne peut pas voir l'historique du stock (403)", r.code === 403);
 
+    console.log('Alerte de seuil');
+  r = await appel('GET', `/tickets?q=${encodeURIComponent('[TEST] Gants')}&limite=10`, claire);
+  const auto = r.donnees?.tickets.filter((t) => t.produit === '[TEST] Gants' && t.titre.startsWith('Réapprovisionner')) ?? [];
+  verifier('Passer sous le seuil a créé un seul ticket de réapprovisionnement', auto.length === 1);
+  verifier('Ce ticket est automatique (sans demandeur), ouvert et lié au produit', auto[0]?.demandeur === null && auto[0]?.statut === 'ouvert');
+  r = await appel('GET', '/tickets?file=1&limite=100', hery);
+  verifier('Il apparaît dans la file des techniciens', !!r.donnees?.tickets.some((t) => t.id === auto[0]?.id));
+
   await pool.query("DELETE FROM mouvements_stock WHERE produit_id IN (SELECT id FROM produits WHERE nom LIKE '[TEST]%')");
   await pool.query("DELETE FROM lots WHERE produit_id IN (SELECT id FROM produits WHERE nom LIKE '[TEST]%')");
+  await pool.query("DELETE FROM tickets WHERE produit_id IN (SELECT id FROM produits WHERE nom LIKE '[TEST]%')");
+  await pool.query("DELETE FROM alertes WHERE description LIKE '%[TEST]%'");
   await pool.query("DELETE FROM tickets WHERE titre LIKE '[TEST]%'");
   await pool.query("DELETE FROM produits WHERE nom LIKE '[TEST]%'");
   await pool.query("DELETE FROM fournisseurs WHERE nom LIKE '[TEST]%'");
