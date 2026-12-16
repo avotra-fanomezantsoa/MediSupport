@@ -8,6 +8,7 @@ import referencesRoutes from './routes/references.js';
 import ticketsRoutes from './routes/tickets.js';
 import fournisseursRoutes from './routes/fournisseurs.js';
 import produitsRoutes from './routes/produits.js';
+import mouvementsRoutes from './routes/mouvements.js';
 
 const app = express();
 app.use(cors());
@@ -29,6 +30,7 @@ app.use('/api/references', referencesRoutes);
 app.use('/api/tickets', ticketsRoutes);
 app.use('/api/fournisseurs', fournisseursRoutes);
 app.use('/api/produits', produitsRoutes);
+app.use('/api/mouvements', mouvementsRoutes);
 
 
 const port = process.env.PORT || 3000;

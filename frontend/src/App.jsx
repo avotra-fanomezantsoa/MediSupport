@@ -16,6 +16,7 @@ import TraiterTicket from './pages/technicien/TraiterTicket.jsx';
 import TicketsResp from './pages/responsable/Tickets.jsx';
 import GererTicket from './pages/responsable/GererTicket.jsx';
 import Stock from './pages/responsable/Stock.jsx';
+import StockTech from './pages/technicien/Stock.jsx';
 
 function Racine() {
   const { utilisateur } = useAuth();
@@ -35,6 +36,7 @@ const PAGES = {
   '/responsable/tickets': <TicketsResp />,
   '/responsable/tickets/:id': <GererTicket />,
   '/responsable/stock': <Stock />,
+  '/technicien/stock': <StockTech />,
 };
 
 export default function App() {
